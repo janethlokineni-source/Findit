@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FindIt — Enterprise Lost &amp; Found Intelligence</title>
+  <meta name="theme-color" content="#E5093D" />
+  <link rel="icon" href="logo.jpg" type="image/jpeg" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Cinematic Logo Intro Overlay (Dark -> Visible -> Login -> Dashboard) -->
+  <div id="splashOverlay" class="splash-overlay" onclick="dismissSplash()" aria-label="FindIt Intro">
+    <img src="logo.jpg" alt="FindIt — Search, Discover, Verify" class="splash-logo" />
+  </div>
+
+  <!-- Auth View (Shown first when logged out) -->
+  <div id="authRoot" class="auth-page hidden"></div>
+
+  <!-- Dashboard Shell (Shown when logged in) -->
+  <div class="app-shell hidden" id="appShell">
+    <!-- Fixed Collapsible Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <button class="brand" onclick="navigate('dashboard')">
+          <img src="logo.jpg" alt="FindIt Logo" style="width:38px;height:38px;border-radius:10px;object-fit:cover;border:1px solid rgba(255,45,90,0.4);box-shadow:0 0 16px rgba(229,9,61,0.4);flex-shrink:0;" />
+          <span class="brand-text">FindIt</span>
+        </button>
+        <button class="collapse-btn" onclick="toggleSidebar()" title="Collapse Sidebar" aria-label="Collapse Sidebar">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Dashboard Navigation">
+        <button class="nav-item active" data-route="dashboard" onclick="navigate('dashboard')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+          <span class="nav-label">Dashboard</span>
+        </button>
+        <button class="nav-item" data-route="overview" onclick="navigate('overview')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+          <span class="nav-label">Overview</span>
+        </button>
+        <button class="nav-item" data-route="analytics" onclick="navigate('analytics')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+          <span class="nav-label">Analytics</span>
+        </button>
+        <button class="nav-item" data-route="monitoring" onclick="navigate('monitoring')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+          <span class="nav-label">Monitoring</span>
+        </button>
+        <button class="nav-item" data-route="reports" onclick="navigate('report-lost')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          <span class="nav-label">Reports</span>
+        </button>
+        <button class="nav-item" data-route="activity" onclick="navigate('activity')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <span class="nav-label">Activity</span>
+        </button>
+        <button class="nav-item" data-route="team" onclick="navigate('team')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span class="nav-label">Team Management</span>
+        </button>
+        <button class="nav-item" data-route="settings" onclick="navigate('settings')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span class="nav-label">Settings</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <span class="sidebar-footer-text">Zero-Leak Privacy • AES-256</span>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="main-area">
+      <!-- Top Navigation -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="mobile-menu-btn" onclick="toggleMobileSidebar()" aria-label="Open Menu">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <div>
+            <div class="welcome-text" id="welcomeText">Welcome back</div>
+            <div class="welcome-sub">Campus Lost &amp; Found Intelligence</div>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <div class="search-wrap">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input class="search-input" id="globalSearch" placeholder="Search cases, locations..." oninput="handleGlobalSearch(this.value)" />
+          </div>
+
+          <button class="icon-btn" onclick="navigate('activity')" title="Notifications" aria-label="Notifications">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span class="notif-dot hidden" id="notifDot"></span>
+          </button>
+
+          <div style="position:relative;">
+            <button class="avatar-btn" onclick="toggleAccountMenu()" id="accountBtn">
+              <span class="avatar-circle" id="avatarInitial">?</span>
+              <span id="accountName">Sign In</span>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div class="dropdown-menu hidden" id="accountDropdown"></div>
+          </div>
+
+          <button class="btn btn-primary btn-sm" onclick="navigate('report-lost')">+ Report Item</button>
+        </div>
+      </header>
+
+      <!-- Dynamic Page Content -->
+      <main class="content-wrap" id="appRoot"></main>
+    </div>
+  </div>
+
+  <!-- Sign-In Modal (Name + Email + Password; displays only Name) -->
+  <div id="authModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;">
+        <h2 style="margin:0;font-size:1.2rem;">Sign In</h2>
+        <button class="btn btn-secondary btn-sm" onclick="closeAuthModal()">✕</button>
+      </div>
+      <p class="muted" style="font-size:0.82rem;margin-top:0;">
+        Enter your name, email, and password. Only your name will be displayed.
+      </p>
+      <div id="authError" class="hidden" style="margin-bottom:0.75rem;padding:0.6rem 0.8rem;border-radius:0.65rem;background:rgba(255,54,91,0.14);border:1px solid rgba(255,54,91,0.4);color:#ff8fa3;font-size:0.82rem;"></div>
+      <form onsubmit="handleCustomAuth(event)">
+        <div class="field">
+          <label for="authName">Name</label>
+          <input class="input" id="authName" type="text" required placeholder="Enter your name" />
+        </div>
+        <div class="field">
+          <label for="authEmail">Email</label>
+          <input class="input" id="authEmail" type="email" required placeholder="you@example.com" />
+        </div>
+        <div class="field">
+          <label for="authPassword">Password</label>
+          <input class="input" id="authPassword" type="password" minlength="6" required placeholder="Minimum 6 characters" />
+        </div>
+        <button class="btn btn-primary" style="width:100%;" type="submit">Sign In</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
