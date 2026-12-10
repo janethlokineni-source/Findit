@@ -111,6 +111,7 @@ export default function BrowsePage() {
           <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
+            aria-label="Search found items"
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Search by keyword, brand, color, or campus location (e.g. HydroFlask, Library)..."
@@ -196,6 +197,7 @@ export default function BrowsePage() {
                     <img
                       src={item.photoData}
                       alt={item.title}
+                      loading="lazy"
                       className="w-20 h-20 rounded-xl object-cover border border-slate-200 dark:border-slate-700 shrink-0"
                     />
                   )}

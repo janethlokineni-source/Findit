@@ -9,7 +9,7 @@
     "start": "next start",
     "lint": "next lint",
     "seed": "node scripts/seed.ts",
-    "test": "node --test lib/matching/engine.test.ts lib/verify/fuzzy.test.ts",
+    "test": "node --test lib/matching/engine.test.ts lib/verify/fuzzy.test.ts lib/flows.integration.test.ts",
     "size-check": "node scripts/size-check.mjs"
   },
   "dependencies": {

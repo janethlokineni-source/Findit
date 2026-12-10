@@ -69,7 +69,7 @@ export async function GET(req: NextRequest) {
   const mine = searchParams.get('mine') === '1';
 
   const clauses: string[] = [];
-  const params: string[] = [];
+  const params: Array<string | number> = [];
 
   if (type === 'lost' || type === 'found') {
     clauses.push('type = ?');
@@ -94,12 +94,17 @@ export async function GET(req: NextRequest) {
   }
 
   const where = clauses.length ? `WHERE ${clauses.join(' AND ')}` : '';
+  const limit = Math.min(100, Math.max(1, Number(searchParams.get('limit') || 24)));
+  const offset = Math.max(0, Number(searchParams.get('offset') || 0));
+
   const rows = db
-    .prepare(`SELECT * FROM items ${where} ORDER BY created_at DESC LIMIT 100`)
-    .all(...params) as Record<string, unknown>[];
+    .prepare(`SELECT * FROM items ${where} ORDER BY created_at DESC LIMIT ? OFFSET ?`)
+    .all(...params, limit, offset) as Record<string, unknown>[];
 
   return NextResponse.json({
     items: rows.map(sanitizeItemRow),
+    limit,
+    offset,
   });
 }
 

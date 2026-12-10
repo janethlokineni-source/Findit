@@ -18,6 +18,22 @@ export async function GET(
   }
   const { id } = await context.params;
   const db = getDb();
+  const claim = db
+    .prepare('SELECT claimant_id, found_item_id FROM claims WHERE id = ?')
+    .get(id) as { claimant_id: string; found_item_id: string } | undefined;
+  if (!claim) {
+    return NextResponse.json({ error: 'Claim not found' }, { status: 404 });
+  }
+  const foundRow = db
+    .prepare('SELECT reporter_id FROM items WHERE id = ?')
+    .get(claim.found_item_id) as { reporter_id: string } | undefined;
+  if (
+    claim.claimant_id !== user.id &&
+    foundRow?.reporter_id !== user.id &&
+    user.role !== 'admin'
+  ) {
+    return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+  }
   const rows = db
     .prepare('SELECT * FROM messages WHERE claim_id = ? ORDER BY created_at ASC')
     .all(id) as Array<{

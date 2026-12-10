@@ -35,6 +35,16 @@ export async function POST(
     if (!claim) {
       return NextResponse.json({ error: 'Claim not found' }, { status: 404 });
     }
+    const foundRow = db
+      .prepare('SELECT reporter_id FROM items WHERE id = ?')
+      .get(String(claim.found_item_id)) as { reporter_id: string } | undefined;
+    if (
+      claim.claimant_id !== user.id &&
+      foundRow?.reporter_id !== user.id &&
+      user.role !== 'admin'
+    ) {
+      return NextResponse.json({ error: 'Forbidden: unauthorized for this handoff' }, { status: 403 });
+    }
     if (claim.verdict !== 'verified') {
       return NextResponse.json(
         { error: 'Claim must be verified before scheduling handoff' },

@@ -30,6 +30,9 @@ export async function POST(
     if (!claim) {
       return NextResponse.json({ error: 'Claim not found' }, { status: 404 });
     }
+    if (claim.claimant_id !== user.id && user.role !== 'admin') {
+      return NextResponse.json({ error: 'Forbidden: not the claimant' }, { status: 403 });
+    }
 
     // Check 24h lockout
     if (claim.locked_until) {

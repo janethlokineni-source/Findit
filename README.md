@@ -2,74 +2,81 @@
 
 > **Explainable Lost & Found Matching, Anti-Fraud Detective Verification, and Safe Campus Handoffs.**
 
-## 1. Problem
-Campus lost-and-found boards suffer from two fatal flaws:
-1. **Fragmented, unsearchable posts** where a "blue water bottle" never matches a "navy HydroFlask tumbler".
-2. **Zero ownership verification** — public listings leak distinguishing details, letting opportunists claim items that aren't theirs.
+- **Live Web App (Vercel)**: https://findit-rho-two.vercel.app
+- **Live Static Site (GitHub Pages)**: https://janethlokineni-source.github.io/Findit/
+- **GitHub Repository**: https://github.com/janethlokineni-source/FindIt.git
 
-## 2. Solution
-**FindIt** pairs a lightweight **5-signal explainable matching engine** with a **Detective Verification Case File**:
-- **Smart Matching (0–100 score)**: Compares descriptions (TF-IDF + synonyms), photos (64-bit dHash + 12-bin color histogram), attributes (category/color/brand), Haversine campus distance, and time plausibility.
-- **Privacy-First Secrets**: Owners record 2–3 secret details; finders hide 1 distinguishing detail. Both are **AES-256-GCM encrypted at rest** and never exposed publicly. Uploaded photos have **EXIF GPS stripped** client-side.
-- **Detective Verification**: Claimants answer 3 questions (including 1 decoy trap) scored via fuzzy/token matching (plus optional Gemini/Ollama judge). 3-attempt limit with 24h anti-fraud lockout.
-- **Safe Return Handoff**: Generates a 6-digit pickup code + QR pass, suggests CCTV-monitored campus meetup spots, and provides anonymous in-app chat.
+---
 
-## 3. Architecture
+## 1. Problem Statement & Alignment
+
+Campus lost-and-found systems fail because:
+1. **Unstructured, unsearchable posts** mean a *"blue water bottle"* never matches a *"navy HydroFlask tumbler"*.
+2. **Public listings leak identifying details**, allowing opportunists to claim items that do not belong to them.
+3. **Unsafe handoffs** expose personal phone numbers or unmonitored meetup locations.
+
+### Feature-to-Requirement Mapping
+
+| Challenge Requirement | How FindIt Solves It | Implementation |
+|---|---|---|
+| **Report Lost & Found Items** | 4-step guided wizard with category, color, brand, campus map pin, date/time, and client-side photo compression (`<= 800px`, EXIF GPS stripped). | [components/ReportForm.tsx](components/ReportForm.tsx), [lib/image-client.ts](lib/image-client.ts), [app/api/items/route.ts](app/api/items/route.ts) |
+| **Smart Explainable Matching** | Weighted 0–100 score across 5 signals: TF-IDF + synonyms (30%), dHash + color histogram (25%), attributes (15%), Haversine geo (15%), and time plausibility (15%). | [lib/matching/engine.ts](lib/matching/engine.ts), [components/MatchBreakdownCard.tsx](components/MatchBreakdownCard.tsx) |
+| **Private Ownership Verification** | Generates 3 questions from encrypted owner secrets + hidden finder clues + 1 decoy trap; fuzzy/Levenshtein scoring; 3-attempt / 24h anti-fraud lockout. | [lib/verify/questions.ts](lib/verify/questions.ts), [components/DetectiveCaseFile.tsx](components/DetectiveCaseFile.tsx) |
+| **Safe Return Handoff** | Issues 6-digit pickup code + QR pass, suggests CCTV-monitored campus spots, anonymous in-app chat, and case status timeline (`Reported → Matched → Verified → Returned`). | [app/api/claims/[id]/handoff/route.ts](app/api/claims/[id]/handoff/route.ts), [app/api/claims/[id]/messages/route.ts](app/api/claims/[id]/messages/route.ts) |
+| **Authentication & RBAC** | Login-first routing via Next.js middleware, `bcryptjs` password hashing, HMAC-SHA256 JWT `httpOnly` cookies, 5-attempt login lockout, and Admin-only Security Desk. | [middleware.ts](middleware.ts), [lib/auth.ts](lib/auth.ts), [app/login/page.tsx](app/login/page.tsx) |
+| **Accessibility & Efficiency** | Skip-to-content links, ARIA labels, lazy-loaded compressed images, paginated API queries (`limit`/`offset`), and `< 1.2 MB` source footprint. | [components/AppFrame.tsx](components/AppFrame.tsx), [app/browse/page.tsx](app/browse/page.tsx), [scripts/size-check.mjs](scripts/size-check.mjs) |
+
+---
+
+## 2. Architecture
 
 ```mermaid
 flowchart LR
-  U[Student / Finder Browser] -->|Canvas: Resize <=800px & Strip EXIF + dHash| API[Next.js App Router API]
-  API -->|Zod Validation + Rate Limit| DB[(SQLite + AES-256-GCM Secrets)]
+  U[Browser: Next.js / HTML5 Canvas] -->|EXIF Stripped + Compressed <=100KB| MW[Next.js Middleware: JWT & RBAC]
+  MW --> API[App Router API Routes + Zod]
+  API -->|AES-256-GCM Secrets| DB[(SQLite: node:sqlite)]
   API --> ME[5-Signal Matching Engine]
-  ME -->|Top 5 Matches + Reasons| DB
   API --> DV[Detective Verification Engine]
-  DV -->|Optional| AI[Gemini / Ollama Judge]
-  DV -->|Verified| QR[QR Pass + Safe Handoff Chat]
+  DV -->|Verified| QR[6-Digit Code + QR Pass + Safe Chat]
 ```
 
-## 4. How Matching Works
-Every Lost ↔ Found pair is scored 0–100 across 5 weighted signals:
-- **Text Similarity (30%)**: TF-IDF + cosine similarity with item & color synonym expansion (`bottle ↔ flask ↔ tumbler`, `navy ↔ blue`).
-- **Image Similarity (25%)**: Client-side 64-bit perceptual dHash Hamming similarity + 12-bin color histogram intersection (no heavy ML downloads).
-- **Category, Color & Brand (15%)**: Exact category + normalized color overlap + brand matching.
-- **Location Proximity (15%)**: Haversine distance + same campus building bonus.
-- **Time Plausibility (15%)**: Found timestamp must follow lost timestamp, decaying smoothly over time.
+---
 
-## 5. Screenshots
-*(Add screenshots from your live demo here)*
-- Hero & Live Stats (`/`): Two-button CTA + "Run Demo Scenario"
-- Browse Evidence Board (`/browse`): Grid + OpenStreetMap Leaflet view
-- Detective Case File (`/items/[id]`): "Why this match?" bars + Verification Quiz + QR Handoff
+## 3. Testing & Verification
 
-## 6. Authentication & Security
-- **Login-First Routing**: Unauthenticated visitors to `/` or any protected route are redirected by Next.js `middleware.ts` to `/login` (with `?next=` return support). Logged-in users visiting `/login` or `/signup` are redirected to `/dashboard`.
-- **Password & Session Security**: Passwords are hashed with `bcryptjs` and validated with `zod`. Sessions use HMAC-SHA256 signed JWTs stored in `httpOnly`, `sameSite=lax`, `secure` (in production) cookies (`7`-day persistence).
-- **Brute-Force Lockout & RBAC**: 5 failed login attempts trigger a 15-minute lockout per email/IP. Every protected API route verifies `getCurrentUser()`, and `/admin` + `/api/admin` are restricted to `admin` role.
-- **Demo Accounts** (one-click on `/login`, seeded via `npm run seed`):
-  - `student@demo.com` (`student`)
-  - `finder@demo.com` (`finder`)
-  - `admin@demo.com` (`admin`)
+Run the automated unit and end-to-end integration test suites with:
 
-## 7. Setup in 3 Commands
+```bash
+npm test
+```
+
+### Latest Test Results (`11/11` Passing)
+- `lib/matching/engine.test.ts` (**6/6 passed**): 5-signal scoring, synonym expansion (`bottle ↔ flask ↔ tumbler`, `navy ↔ blue`), Haversine distance, time plausibility, and perceptual hash + color histogram similarity.
+- `lib/verify/fuzzy.test.ts` (**3/3 passed**): Fuzzy token/Levenshtein answer scoring, decoy trap detection, and owner vs. guesser evaluation.
+- `lib/flows.integration.test.ts` (**2/2 passed**): `bcryptjs` hashing + JWT signing/verification, and full end-to-end Lost + Found submission → auto-match → verification quiz → owner vs. guesser verdict.
+
+Additional checks:
+- `npx tsc --noEmit` — 0 TypeScript errors
+- `npm run build` — Production build passes cleanly
+- `npm run size-check` — Verifies source size is under 10 MB
+
+---
+
+## 4. Security Highlights
+- **Passwords**: Hashed with `bcryptjs` (never stored or logged in plaintext).
+- **Sessions**: Signed HMAC-SHA256 JWTs stored in `httpOnly`, `sameSite=lax`, protocol-aware `secure` cookies (`7`-day persistence).
+- **Authorization**: Server-side `middleware.ts` + `getCurrentUser()` on every protected API route; claim verification, handoff, and chat enforce claimant/reporter ownership; `/admin` and `/api/admin` require `admin` role.
+- **Brute-Force Protection**: 5 failed login attempts trigger a 15-minute lockout; 3 failed verification attempts trigger a 24-hour claim lockout.
+- **Privacy**: Secret/hidden item clues are encrypted at rest with AES-256-GCM and redacted from all public listings.
+
+---
+
+## 5. Setup & Run Locally
 
 ```bash
 npm install
-npm run seed
+npm run seed   # Optional: populates sample demo data & demo@demo.com accounts
 npm run dev
 ```
+
 Open [http://localhost:3000](http://localhost:3000).
-
-### Useful Scripts
-- `npm test` — Run unit tests for the Matching & Verification engines
-- `npm run size-check` — Verify source size is strictly under 10 MB
-
-## 7. 3-Minute Hackathon Demo Script
-1. **0:00 – 0:30 (Hook & Hero)**: Open `/` — show live stats, click **"Run Demo Scenario"** for a 10-second visual overview, then click **"Try Live Case Now"**.
-2. **0:30 – 1:15 (Explainable Matching)**: On the Blue Water Bottle case (`/items/item_found_bottle_demo`), point out the **"Why this match?"** signal bars (synonyms `bottle ↔ tumbler`, `blue ↔ navy`, 14m library proximity).
-3. **1:15 – 2:15 (Detective Verification)**: Click **"This is mine — Verify Ownership"**. Show that secret details are hidden; answer the 3 questions (including saying "No" to the neon-orange handle decoy!). Watch the **VERIFIED OWNER** stamp animate.
-4. **2:15 – 3:00 (Safe Handoff & Impact)**: Show the **6-digit pickup code + QR pass**, send a quick anonymous chat message, click **"Mark as Returned"** (confetti!), and flash `/impact` and `/about` (EXIF strip + AES-256-GCM + `< 10 MB` repo).
-
-## 8. Future Scope
-- Campus SSO (SAML/OIDC) integration
-- Push notifications via Web Push API
-- Security desk barcode/RFID scanner integration
