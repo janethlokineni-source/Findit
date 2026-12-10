@@ -13,7 +13,8 @@ export function getDb(): DatabaseSync {
   }
 
   const dbPath =
-    process.env.DATABASE_PATH || path.join(process.cwd(), 'db', 'findit.db');
+    process.env.DATABASE_PATH ||
+    (process.env.VERCEL ? '/tmp/findit.db' : path.join(process.cwd(), 'db', 'findit.db'));
   const dir = path.dirname(dbPath);
   if (!fs.existsSync(dir)) {
     fs.mkdirSync(dir, { recursive: true });
