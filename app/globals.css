@@ -1,0 +1,48 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg-primary: #f8fafc;
+  --bg-surface: #ffffff;
+  --text-primary: #080608;
+  --text-muted: #52525b;
+  --border-subtle: rgba(229, 9, 61, 0.16);
+}
+
+.dark {
+  --bg-primary: #080608;
+  --bg-surface: rgba(24, 13, 19, 0.86);
+  --text-primary: #ffffff;
+  --text-muted: #a99aa2;
+  --border-subtle: rgba(255, 45, 90, 0.20);
+}
+
+body {
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+/* Subtle crimson ambient glow */
+.detective-grain {
+  background-image:
+    radial-gradient(circle at 15% 10%, rgba(229, 9, 61, 0.09), transparent 38%),
+    radial-gradient(circle at 85% 80%, rgba(255, 49, 92, 0.06), transparent 40%),
+    radial-gradient(rgba(255, 45, 90, 0.06) 1px, transparent 0);
+  background-size: 100% 100%, 100% 100%, 24px 24px;
+}
+
+.glass-card {
+  background: var(--bg-surface);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border-subtle);
+  box-shadow: 0 10px 36px rgba(0, 0, 0, 0.45);
+}
+
+.leaflet-container {
+  font-family: inherit;
+  border-radius: 0.75rem;
+  z-index: 1;
+}

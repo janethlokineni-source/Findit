@@ -1,0 +1,16 @@
+{
+  "name": "FindIt — The Lost & Found Detective",
+  "short_name": "FindIt",
+  "description": "Explainable lost & found matching, detective verification, and safe campus handoffs.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#070b14",
+  "theme_color": "#E5093D",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
